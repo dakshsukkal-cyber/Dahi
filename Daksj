@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Desi Swad – Fresh Yogurt</title>
+
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent: #ff9800;
+      --bg: #f9f9f9;
+      --dark: #222;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--dark);
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      background: url('https://i.ibb.co/h1gkh142/yogurt-with-mixed-berries.jpg') center/cover no-repeat;
+      height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .hero-content {
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      max-width: 500px;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      text-transform: capitalize;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-top: 15px;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    /* ================= PRODUCTS ================= */
+    section {
+      padding: 30px 15px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .carousel {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 10px;
+    }
+
+    .carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product {
+      background: white;
+      border-radius: 12px;
+      min-width: 230px;
+      padding: 15px;
+      scroll-snap-align: start;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .product img {
+      width: 100%;
+      border-radius: 10px;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .product h3 {
+      font-size: 1.1rem;
+      margin: 10px 0 5px;
+    }
+
+    .price {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    /* ================= CART ================= */
+    .cart-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 999;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: red;
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 50%;
+    }
+
+    .cart-modal {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      background: white;
+      box-shadow: -4px 0 10px rgba(0,0,0,0.2);
+      padding: 20px;
+      transition: 0.3s;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .cart-modal.open {
+      right: 0;
+    }
+
+    .cart-item {
+      border-bottom: 1px solid #ddd;
+      padding: 8px 0;
+    }
+
+    .cart-modal input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    /* ================= WHATSAPP ================= */
+    .whatsapp {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #25d366;
+      color: white;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      text-decoration: none;
+      z-index: 999;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div class="hero-content">
+    <h1>desi swad</h1>
+    <p>fresh yogurt only for you</p>
+    <button class="btn" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+      Buy Now
+    </button>
+  </div>
+</div>
+
+<!-- ================= PRODUCTS ================= -->
+<section id="products">
+  <h2>Our Yogurt Range</h2>
+
+  <div class="carousel" id="productList"></div>
+</section>
+
+<!-- ================= CART ================= -->
+<div class="cart-btn" onclick="toggleCart()">
+  🛒
+  <span class="cart-count" id="cartCount">0</span>
+</div>
+
+<div class="cart-modal" id="cartModal">
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+
+  <h3>Customer Details</h3>
+  <input type="text" id="custName" placeholder="Your Name" />
+  <input type="tel" id="custPhone" placeholder="Phone Number" />
+
+  <button class="btn" onclick="sendOrder()">Send Order</button>
+</div>
+
+<!-- ================= WHATSAPP ================= -->
+<a class="whatsapp" href="https://wa.me/99999999" target="_blank">💬</a>
+
+<footer>
+  © Desi Swad | Order via Email or WhatsApp
+</footer>
+
+<script>
+  emailjs.init("YOUR_PUBLIC_KEY"); // 🔴 Replace with EmailJS public key
+
+  const products = [
+    {name:"Classic Curd", price:60, img:"https://i.ibb.co/6cVDNkjB/Gemini-Generated-Image-7284su7284su7284.png"},
+    {name:"Fruit Yogurt", price:80, img:"https://i.ibb.co/39YjpdY0/Gemini-Generated-Image-e3p0d1e3p0d1e3p0.png"},
+    {name:"Almond Milk Yogurt", price:120, img:"https://i.ibb.co/XZWx2twM/Gemini-Generated-Image-kh2eh3kh2eh3kh2e.png"},
+    {name:"Peanut Milk Yogurt", price:110, img:"https://i.ibb.co/wZqvw4zC/Gemini-Generated-Image-l5jexfl5jexfl5je.png"},
+    {name:"Flavored Dahi", price:90, img:"https://i.ibb.co/p6FSNYV3/Gemini-Generated-Image-pd0ry5pd0ry5pd0r.png"},
+    {name:"Masala Dahi", price:95, img:"https://i.ibb.co/DfcGpn08/Gemini-Generated-Image-ssyj4cssyj4cssyj.png"}
+  ];
+
+  const cart = [];
+
+  const productList = document.getElementById("productList");
+  const cartItems = document.getElementById("cartItems");
+  const cartCount = document.getElementById("cartCount");
+
+  products.forEach(p => {
+    productList.innerHTML += `
+      <div class="product">
+        <img src="${p.img}" />
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price}</div>
+        <button class="btn" onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+      </div>
+    `;
+  });
+
+  function addToCart(p) {
+    cart.push(p);
+    updateCart();
+  }
+
+  function updateCart() {
+    cartCount.innerText = cart.length;
+    cartItems.innerHTML = "";
+    cart.forEach((i, idx) => {
+      cartItems.innerHTML += `<div class="cart-item">${idx+1}. ${i.name} – ₹${i.price}</div>`;
+    });
+  }
+
+  function toggleCart() {
+    document.getElementById("cartModal").classList.toggle("open");
+  }
+
+  function sendOrder() {
+    const name = custName.value;
+    const phone = custPhone.value;
+    if(!name || !phone || cart.length === 0){
+      alert("Please fill all details and add items.");
+      return;
+    }
+
+    const items = cart.map(i => `${i.name} - ₹${i.price}`).join(", ");
+
+    emailjs.send("YOUR_SERVICE_ID","YOUR_TEMPLATE_ID",{
+      customer_name: name,
+      customer_phone: phone,
+      order_items: items,
+      to_email: "sukkaldaksh@gmail.com"
+    }).then(() => {
+      alert("Order sent successfully!");
+      location.reload();
+    });
+  }
+</script>
+
+</body>
+</html>
